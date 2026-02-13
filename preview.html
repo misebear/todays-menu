@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#c8553d">
+  <meta name="description" content="매일 새로운 요리 추천 — 오늘 뭐 해먹지? 고민 끝!">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.svg">
+  <title>오늘 뭐먹지?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #faf7f2;
+      --bg-secondary: #f3ede4;
+      --bg-card: #ffffff;
+      --bg-card-hover: #fffcf7;
+      --text-primary: #2c2520;
+      --text-secondary: #6b5e52;
+      --text-muted: #9c8e80;
+      --accent-primary: #c8553d;
+      --accent-secondary: #d4874d;
+      --accent-gradient: linear-gradient(135deg, #c8553d 0%, #d4874d 50%, #daa520 100%);
+      --trend-badge: linear-gradient(135deg, #c8553d, #e07040);
+      --steady-badge: linear-gradient(135deg, #6b7c3e, #8a9e5e);
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --border-accent: rgba(200, 85, 61, 0.25);
+      --shadow-card: 0 2px 12px rgba(44, 37, 32, 0.08);
+      --shadow-hover: 0 8px 24px rgba(44, 37, 32, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+      --space-2xl: 48px;
+      --space-3xl: 64px;
+      --font-size-xs: 0.75rem;
+      --font-size-sm: 0.875rem;
+      --font-size-base: 1rem;
+      --font-size-lg: 1.125rem;
+      --font-size-xl: 1.25rem;
+      --font-size-2xl: 1.5rem;
+      --font-size-3xl: 2rem;
+      --font-size-4xl: 2.75rem;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      font-family: "Noto Sans KR", "Inter", system-ui, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      font: inherit;
+      color: inherit;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .bg-pattern {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 600px 400px at 85% 10%, rgba(200, 85, 61, 0.06), transparent),
+        radial-gradient(ellipse 500px 350px at 10% 80%, rgba(218, 165, 32, 0.05), transparent),
+        radial-gradient(ellipse 400px 300px at 50% 50%, rgba(107, 124, 62, 0.04), transparent);
+    }
+
+    .app-container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .header-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .locale-switcher {
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .locale-btn {
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .locale-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-secondary);
+    }
+
+    .locale-btn.active {
+      color: var(--accent-primary);
+      border-color: var(--border-accent);
+      background: rgba(200, 85, 61, 0.06);
+    }
+
+    .hero-section {
+      text-align: center;
+      padding: var(--space-3xl) 0;
+    }
+
+    .hero-title {
+      font-size: var(--font-size-4xl);
+      font-weight: 800;
+      margin-bottom: var(--space-sm);
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-subtitle {
+      font-size: var(--font-size-lg);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-2xl);
+      line-height: 1.6;
+    }
+
+    .big-button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-lg) var(--space-2xl);
+      font-size: var(--font-size-2xl);
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent-gradient);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 4px 20px rgba(200, 85, 61, 0.25);
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: hidden;
+    }
+
+    .big-button:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 32px rgba(200, 85, 61, 0.3);
+    }
+
+    .big-button:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .big-button-icon {
+      font-size: var(--font-size-3xl);
+      animation: bounce-subtle 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce-subtle {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .big-button-shimmer {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        left: -100%;
+      }
+
+      100% {
+        left: 200%;
+      }
+    }
+
+    .menu-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg) 0;
+      animation: fade-in-up 0.6s ease-out;
+    }
+
+    @keyframes fade-in-up {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .menu-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: all 0.3s;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      animation: card-enter 0.4s ease-out both;
+    }
+
+    .menu-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-accent);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    @keyframes card-enter {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .menu-card-image {
+      width: 160px;
+      height: 160px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-secondary);
+    }
+
+    .menu-card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .menu-card-content {
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .menu-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .menu-card-title {
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 12px;
+      border-radius: var(--radius-full);
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-trend {
+      background: var(--trend-badge);
+      color: #fff;
+    }
+
+    .badge-steady {
+      background: var(--steady-badge);
+      color: #fff;
+    }
+
+    .menu-card-oneliner {
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      margin-top: var(--space-sm);
+      line-height: 1.6;
+    }
+
+    .menu-card-meta {
+      display: flex;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    .meta-tag {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+    }
+
+    .difficulty-stars {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .star {
+      font-size: var(--font-size-xs);
+    }
+
+    .star.filled {
+      color: #b8860b;
+    }
+
+    .star.empty {
+      color: var(--text-muted);
+      opacity: 0.3;
+    }
+
+    /* Detail Page */
+    .detail-page {
+      display: none;
+    }
+
+    .detail-page.active {
+      display: block;
+    }
+
+    .detail-back {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: var(--font-size-sm);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-lg);
+      cursor: pointer;
+    }
+
+    .detail-back:hover {
+      color: var(--accent-primary);
+    }
+
+    .detail-hero {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: var(--space-xl);
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-title {
+      font-size: var(--font-size-3xl);
+      font-weight: 800;
+      margin-bottom: var(--space-sm);
+    }
+
+    .detail-description {
+      font-size: var(--font-size-base);
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: var(--space-xl);
+    }
+
+    .detail-meta {
+      display: flex;
+      gap: var(--space-lg);
+      margin-bottom: var(--space-xl);
+      padding: var(--space-lg);
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-card);
+    }
+
+    .detail-meta-item {
+      text-align: center;
+      flex: 1;
+    }
+
+    .detail-meta-label {
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+      margin-bottom: var(--space-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .detail-meta-value {
+      font-size: var(--font-size-lg);
+      font-weight: 700;
+    }
+
+    .glass-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-xl);
+      box-shadow: var(--shadow-card);
+    }
+
+    .section-title {
+      font-size: var(--font-size-xl);
+      font-weight: 700;
+      margin-bottom: var(--space-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .ingredients-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: var(--space-sm);
+      list-style: none;
+    }
+
+    .ingredient-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      font-size: var(--font-size-sm);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .ingredient-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-accent);
+    }
+
+    .ingredient-amount {
+      color: var(--accent-primary);
+      font-weight: 600;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .steps-list {
+      list-style: none;
+    }
+
+    .step-item {
+      display: flex;
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .step-item:last-child {
+      border-bottom: none;
+    }
+
+    .step-number {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-gradient);
+      color: #fff;
+      font-weight: 700;
+      font-size: var(--font-size-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-text {
+      font-size: var(--font-size-base);
+      line-height: 1.7;
+      padding-top: 4px;
+      color: var(--text-secondary);
+    }
+
+    .tips-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-sm);
+      background: rgba(218, 165, 32, 0.06);
+      border: 1px solid rgba(218, 165, 32, 0.15);
+      font-size: var(--font-size-sm);
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .nutrition-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-sm);
+    }
+
+    .nutrition-item {
+      text-align: center;
+      padding: var(--space-md);
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nutrition-value {
+      font-size: var(--font-size-xl);
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+
+    .nutrition-label {
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+      margin-top: var(--space-xs);
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #1a1a1a;
+    }
+
+    .video-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .affiliate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .affiliate-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--space-lg);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .affiliate-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .affiliate-label {
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+      margin-bottom: var(--space-xs);
+    }
+
+    .affiliate-name {
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+    }
+
+    .affiliate-price {
+      font-size: var(--font-size-sm);
+      color: var(--accent-primary);
+      font-weight: 700;
+      margin-bottom: var(--space-md);
+    }
+
+    .affiliate-btn {
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--radius-full);
+      background: var(--accent-gradient);
+      color: #fff;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+    }
+
+    .footer {
+      text-align: center;
+      padding: var(--space-2xl) 0 var(--space-lg);
+      border-top: 1px solid var(--border-subtle);
+      margin-top: var(--space-2xl);
+      font-size: var(--font-size-xs);
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: var(--space-lg);
+      justify-content: center;
+      margin-bottom: var(--space-sm);
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 640px) {
+      .hero-title {
+        font-size: var(--font-size-3xl);
+      }
+
+      .big-button {
+        font-size: var(--font-size-xl);
+        padding: var(--space-md) var(--space-xl);
+      }
+
+      .menu-card {
+        grid-template-columns: 120px 1fr;
+      }
+
+      .menu-card-image {
+        width: 120px;
+        height: 120px;
+      }
+
+      .menu-card-title {
+        font-size: var(--font-size-base);
+      }
+
+      .detail-meta {
+        flex-wrap: wrap;
+      }
+
+      .nutrition-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .locale-switcher {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-pattern"></div>
+  <div class="app-container">
+
+    <!-- HOME PAGE -->
+    <div id="home-page">
+      <header class="app-header">
+        <div class="header-inner">
+          <span class="logo">🍽️ 오늘 뭐먹지?</span>
+          <div class="locale-switcher">
+            <button class="locale-btn active">한국어</button>
+            <button class="locale-btn">English</button>
+            <button class="locale-btn">日本語</button>
+            <button class="locale-btn">中文</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="hero-section">
+          <h1 class="hero-title">오늘 뭐먹지?</h1>
+          <p class="hero-subtitle">오늘 뭐 해먹지? 고민 끝, 맛있는 한 끼</p>
+          <button class="big-button" onclick="showCards()">
+            <span class="big-button-shimmer"></span>
+            <span class="big-button-icon">🍳</span>
+            <span>오늘의 메뉴 보기</span>
+          </button>
+        </section>
+
+        <section class="menu-grid" id="menu-grid" style="display:none">
+        </section>
+
+        <footer class="footer">
+          <div class="footer-links">
+            <a href="#">서비스 소개</a>
+            <a href="#">개인정보처리방침</a>
+          </div>
+          <p>© 2026 오늘 뭐먹지? All rights reserved.</p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- DETAIL PAGE -->
+    <div id="detail-page" class="detail-page">
+      <header class="app-header">
+        <div class="header-inner">
+          <a class="logo" onclick="goHome()" style="cursor:pointer">🍽️ 오늘 뭐먹지?</a>
+        </div>
+      </header>
+      <main class="main-content" id="detail-content">
+      </main>
+    </div>
+
+    <script>
+      const MENUS = [
+        {
+          id: 'menu-1', slug: 'rose-tteokbokki', title: '로제떡볶이 15분 버전',
+          oneLiner: '크리미한 로제소스에 쫄깃한 떡 — 15분이면 충분해요',
+          imageUrl: 'https://images.pexels.com/photos/5409015/pexels-photo-5409015.jpeg?auto=compress&cs=tinysrgb&w=600',
+          cookTime: 15, difficulty: 1, cuisineTag: '면', isTrend: true, emoji: '🍝',
+          description: '지금 가장 핫한 로제떡볶이! 크림소스와 고추장의 황금비율로, 카페 못지않은 맛을 집에서 15분 만에 완성하세요.',
+          ingredients: [{ n: '떡볶이떡', a: '200g', e: '🍞' }, { n: '소시지', a: '2개', e: '🌭' }, { n: '우유', a: '1컵', e: '🥛' }, { n: '고추장', a: '1큰술', e: '🌶️' }, { n: '슬라이스치즈', a: '2장', e: '🧀' }, { n: '설탕', a: '1작은술', e: '🍬' }],
+          steps: ['떡볶이떡은 물에 5분 불려주세요.', '소시지는 먹기 좋게 어슷 썰어줍니다.', '팬에 우유와 고추장을 넣고 중불에서 끓여주세요.', '소스가 끓으면 떡과 소시지를 넣고 5분 조려줍니다.', '치즈를 넣고 녹을 때까지 저어주세요.', '접시에 담고 파슬리를 뿌려 완성합니다.'],
+          tips: ['우유 대신 생크림을 쓰면 더 진한 맛!', '고추장 양으로 매운맛을 조절하세요.', '떡이 부족하면 펜네 파스타로 대체 가능해요.'],
+          nutrition: { cal: 480, pro: 15, car: 65, fat: 18 },
+          videoUrl: 'https://www.youtube.com/embed?listType=search&list=%EB%A1%9C%EC%A0%9C%EB%96%A1%EB%B3%B6%EC%9D%B4+%EB%A0%88%EC%8B%9C%ED%94%BC',
+        },
+        {
+          id: 'menu-2', slug: 'mala-tang', title: '마라탕 집에서 30분',
+          oneLiner: '얼얼한 마라의 매력, 집에서도 가능해요',
+          imageUrl: 'https://images.pexels.com/photos/6646069/pexels-photo-6646069.jpeg?auto=compress&cs=tinysrgb&w=600',
+          cookTime: 30, difficulty: 2, cuisineTag: '국물', isTrend: true, emoji: '🍲',
+          description: '마라탕 전문점 부럽지 않은 홈메이드 레시피. 마라소스 하나면 30분 안에 얼얼+매콤한 한 그릇이 완성됩니다.',
+          ingredients: [{ n: '마라소스', a: '3큰술', e: '🌶️' }, { n: '물', a: '3컵', e: '💧' }, { n: '두부', a: '1/2모', e: '⬜' }, { n: '청경채', a: '2포기', e: '🥬' }, { n: '팽이버섯', a: '1봉', e: '🍄' }, { n: '당면', a: '1줌', e: '🍜' }],
+          steps: ['당면은 미리 찬물에 15분 불려주세요.', '두부는 한 입 크기로, 청경채는 반으로 잘라줍니다.', '냄비에 물과 마라소스를 넣고 끓여주세요.', '끓으면 두부, 버섯, 청경채를 넣고 10분 끓입니다.', '불린 당면을 넣고 5분 더 끓여주세요.', '그릇에 담아 완성합니다.'],
+          tips: ['마라소스 양으로 매운맛을 조절하세요.', '숙주나 배추도 함께 넣으면 더 풍성해요.', '남은 국물에 면을 넣어 마라면으로 즐기세요.'],
+          nutrition: { cal: 350, pro: 18, car: 40, fat: 14 },
+          videoUrl: 'https://www.youtube.com/embed?listType=search&list=%EB%A7%88%EB%9D%BC%ED%83%95+%EB%A0%88%EC%8B%9C%ED%94%BC',
+        },
+        {
+          id: 'menu-3', slug: 'salmon-donburi', title: '연어덮밥 한끼뚝딱',
+          oneLiner: '신선한 연어 위에 와사비 한 점, 완벽한 한 그릇',
+          imageUrl: 'https://images.pexels.com/photos/8951199/pexels-photo-8951199.jpeg?auto=compress&cs=tinysrgb&w=600',
+          cookTime: 15, difficulty: 1, cuisineTag: '밥', isTrend: true, emoji: '🍚',
+          description: '밥 위에 연어회를 올리고 간장소스를 뿌리면, 일식집 부럽지 않은 연어덮밥이 5분 만에 완성됩니다.',
+          ingredients: [{ n: '연어회', a: '150g', e: '🍣' }, { n: '밥', a: '1공기', e: '🍚' }, { n: '간장', a: '2큰술', e: '🫙' }, { n: '와사비', a: '약간', e: '🟢' }, { n: '참기름', a: '1작은술', e: '🫔' }, { n: '김가루', a: '1큰술', e: '🌿' }],
+          steps: ['따뜻한 밥을 그릇에 담아주세요.', '간장과 와사비, 참기름을 섞어 소스를 만듭니다.', '밥 위에 연어회를 예쁘게 올려주세요.', '소스를 골고루 뿌려줍니다.', '김가루를 올려 완성합니다.', '아보카도가 있다면 슬라이스해서 곁들여도 좋아요.'],
+          tips: ['연어는 냉동이라면 냉장에서 천천히 해동하세요.', '간장소스에 맛술을 넣으면 풍미가 올라가요.', '아보카도를 함께 넣으면 더 크리미해져요.'],
+          nutrition: { cal: 420, pro: 30, car: 45, fat: 12 },
+          videoUrl: 'https://www.youtube.com/embed?listType=search&list=%EC%97%B0%EC%96%B4%EB%8D%AE%EB%B0%A5+%EB%A0%88%EC%8B%9C%ED%94%BC',
+        },
+        {
+          id: 'menu-4', slug: 'doenjang-jjigae', title: '된장찌개 한 냄비',
+          oneLiner: '엄마 손맛 그대로, 구수한 된장찌개',
+          imageUrl: 'https://images.pexels.com/photos/7363741/pexels-photo-7363741.jpeg?auto=compress&cs=tinysrgb&w=600',
+          cookTime: 30, difficulty: 2, cuisineTag: '국물', isTrend: false, emoji: '🍲',
+          description: '한국인의 소울푸드! 두부, 호박, 고추가 어우러진 구수한 된장찌개. 30분이면 식탁이 따뜻해집니다.',
+          ingredients: [{ n: '된장', a: '2큰술', e: '🍲' }, { n: '두부', a: '1/2모', e: '⬜' }, { n: '감자', a: '1개', e: '🥔' }, { n: '호박', a: '1/3개', e: '🥒' }, { n: '양파', a: '1/2개', e: '🧅' }, { n: '고추', a: '1개', e: '🌶️' }],
+          steps: ['물 3컵을 넣고 멸치육수를 우려주세요.', '된장을 풀어 넣고 끓여줍니다.', '감자와 호박은 먹기 좋게 깍둑 썰기합니다.', '감자를 먼저 넣고 5분간 끓여주세요.', '두부, 호박, 양파를 넣고 10분 더 끓입니다.', '고추와 대파를 넣어 마무리합니다.'],
+          tips: ['멸치육수를 쓰면 깊은 맛이 나요.', '고춧가루를 약간 넣으면 칼칼한 맛이 추가됩니다.', '버섯이나 어묵을 넣어도 맛있어요.'],
+          nutrition: { cal: 280, pro: 16, car: 30, fat: 10 },
+          videoUrl: 'https://www.youtube.com/embed?listType=search&list=%EB%90%9C%EC%9E%A5%EC%B0%8C%EA%B0%9C+%EB%A0%88%EC%8B%9C%ED%94%BC',
+        },
+        {
+          id: 'menu-5', slug: 'gyeranmari', title: '계란말이 15분',
+          oneLiner: '폭신폭신 계란말이, 반찬의 왕',
+          imageUrl: 'https://images.pexels.com/photos/6294369/pexels-photo-6294369.jpeg?auto=compress&cs=tinysrgb&w=600',
+          cookTime: 15, difficulty: 1, cuisineTag: '간식', isTrend: false, emoji: '🥪',
+          description: '아침 반찬으로도, 안주로도 완벽한 폭신폭신 계란말이. 재료 3개면 충분합니다!',
+          ingredients: [{ n: '계란', a: '3개', e: '🥚' }, { n: '대파', a: '1/2대', e: '🧅' }, { n: '소금', a: '약간', e: '🧂' }, { n: '당근', a: '약간(선택)', e: '🥕' }],
+          steps: ['계란을 풀어 소금을 넣고 잘 섞어주세요.', '대파(와 당근)를 잘게 다져 넣어줍니다.', '팬에 기름을 두르고 중약불로 달궈주세요.', '계란물의 1/3을 부어 고르게 펴줍니다.', '반숙 상태에서 한쪽으로 돌돌 말아주세요.', '남은 계란물을 부어 같은 과정을 반복하며 완성합니다.'],
+          tips: ['반드시 중약불! 센불이면 겉만 타고 속은 안 익어요.', '우유를 1큰술 넣으면 더 부드러워져요.', '김밥용 대나무발로 모양을 잡으면 예뻐요.'],
+          nutrition: { cal: 220, pro: 18, car: 2, fat: 16 },
+          videoUrl: 'https://www.youtube.com/embed?listType=search&list=%EA%B3%84%EB%9E%80%EB%A7%90%EC%9D%B4+%EB%A0%88%EC%8B%9C%ED%94%BC',
+        },
+        {
+          id: 'menu-6', slug: 'kimchi-fried-rice', title: '김치볶음밥 한끼뚝딱',
+          oneLiner: '묵은지의 마법, 고소한 김치볶음밥',
+          imageUrl: 'https://images.pexels.com/photos/5409020/pexels-photo-5409020.jpeg?auto=compress&cs=tinysrgb&w=600',
+          cookTime: 15, difficulty: 1, cuisineTag: '밥', isTrend: false, emoji: '🍚',
+          description: '냉장고에 김치와 밥만 있으면 OK! 묵은지로 만든 김치볶음밥은 언제 먹어도 맛있는 한식 대표 메뉴입니다.',
+          ingredients: [{ n: '밥', a: '1공기', e: '🍚' }, { n: '김치', a: '1컵', e: '🥬' }, { n: '계란', a: '1개', e: '🥚' }, { n: '참기름', a: '1큰술', e: '🫔' }, { n: '김가루', a: '적당량', e: '🌿' }],
+          steps: ['김치를 잘게 썰어주세요.', '팬에 참기름을 두르고 김치를 볶아줍니다.', '밥을 넣고 센불에서 볶습니다.', '간을 맞추고 그릇에 담아주세요.', '계란 프라이를 올려주세요.', '김가루를 뿌려 완성합니다.'],
+          tips: ['묵은지를 쓰면 더 깊은 맛이 나요.', '스팸이나 참치를 넣으면 더 풍성해져요.', '마지막에 버터 한 조각 올리면 고소함 UP!'],
+          nutrition: { cal: 380, pro: 12, car: 55, fat: 12 },
+          videoUrl: 'https://www.youtube.com/embed?listType=search&list=%EA%B9%80%EC%B9%98%EB%B3%B6%EC%9D%8C%EB%B0%A5+%EB%A0%88%EC%8B%9C%ED%94%BC',
+        },
+        {
+          id: 'menu-7', slug: 'egg-toast', title: '에그토스트 카페 스타일',
+          oneLiner: '바삭 식빵 + 폭신 계란 = 완벽 아침',
+          imageUrl: 'https://images.pexels.com/photos/1833337/pexels-photo-1833337.jpeg?auto=compress&cs=tinysrgb&w=600',
+          cookTime: 15, difficulty: 1, cuisineTag: '간식', isTrend: false, emoji: '🥪',
+          description: '카페에서 파는 에그토스트를 집에서 더 맛있게! 식빵, 계란, 치즈만 있으면 5분 만에 완성됩니다.',
+          ingredients: [{ n: '식빵', a: '2장', e: '🍞' }, { n: '계란', a: '2개', e: '🥚' }, { n: '슬라이스치즈', a: '1장', e: '🧀' }, { n: '버터', a: '1큰술', e: '🧈' }, { n: '소금/후추', a: '약간', e: '🧂' }],
+          steps: ['계란을 풀어 소금과 후추로 간합니다.', '팬에 버터를 녹이고 계란물을 부어 스크램블합니다.', '식빵을 토스트기나 팬에 바삭하게 구워주세요.', '식빵 위에 치즈와 스크램블을 올립니다.', '다른 식빵으로 덮어 완성합니다.', '반으로 잘라 접시에 담아주세요.'],
+          tips: ['마요네즈를 살짝 바르면 더 촉촉해요.', '햄이나 베이컨을 추가하면 든든해져요.', '케첩 대신 허니머스터드를 곁들여보세요.'],
+          nutrition: { cal: 350, pro: 20, car: 30, fat: 18 },
+          videoUrl: 'https://www.youtube.com/embed?listType=search&list=%EC%97%90%EA%B7%B8%ED%86%A0%EC%8A%A4%ED%8A%B8+%EB%A0%88%EC%8B%9C%ED%94%BC',
+        },
+      ];
+
+      function stars(level) {
+        return [1, 2, 3, 4, 5].map(i => `<span class="star ${i <= level ? 'filled' : 'empty'}">★</span>`).join('');
+      }
+
+      function showCards() {
+        const grid = document.getElementById('menu-grid');
+        grid.style.display = 'grid';
+        const order = [0, 1, 4, 3, 2, 5, 6]; // trend/steady interleaved
+        grid.innerHTML = order.map((idx, i) => {
+          const m = MENUS[idx];
+          return `
+    <div onclick="showDetail('${m.slug}')" style="animation-delay:${i * 0.05}s">
+      <article class="menu-card">
+        <div class="menu-card-image">
+          <img src="${m.imageUrl}" alt="${m.title}" loading="lazy">
+        </div>
+        <div class="menu-card-content">
+          <div>
+            <div class="menu-card-header">
+              <h2 class="menu-card-title">${m.title}</h2>
+              <span class="badge ${m.isTrend ? 'badge-trend' : 'badge-steady'}">${m.isTrend ? '🔥 트렌드' : '⭐ 추천'}</span>
+            </div>
+            <p class="menu-card-oneliner">${m.oneLiner}</p>
+          </div>
+          <div class="menu-card-meta">
+            <span class="meta-tag">⏱️ ${m.cookTime}분</span>
+            <span class="meta-tag"><span class="difficulty-stars">${stars(m.difficulty)}</span></span>
+            <span class="meta-tag">${m.emoji} ${m.cuisineTag}</span>
+          </div>
+        </div>
+      </article>
+    </div>`;
+        }).join('');
+
+        document.querySelector('.hero-section').style.display = 'none';
+        grid.scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function showDetail(slug) {
+        const m = MENUS.find(x => x.slug === slug);
+        if (!m) return;
+        document.getElementById('home-page').style.display = 'none';
+        const dp = document.getElementById('detail-page');
+        dp.classList.add('active');
+        dp.querySelector('#detail-content').innerHTML = `
+    <a class="detail-back" onclick="goHome()">← 뒤로가기</a>
+    <div class="detail-hero"><img src="${m.imageUrl}" alt="${m.title}"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+      <h1 class="detail-title">${m.title}</h1>
+      <span class="badge ${m.isTrend ? 'badge-trend' : 'badge-steady'}">${m.isTrend ? '🔥 트렌드' : '⭐ 추천'}</span>
+    </div>
+    <p class="detail-description">${m.description}</p>
+    <div class="detail-meta">
+      <div class="detail-meta-item"><div class="detail-meta-label">조리시간</div><div class="detail-meta-value">⏱️ ${m.cookTime}분</div></div>
+      <div class="detail-meta-item"><div class="detail-meta-label">난이도</div><div class="detail-meta-value"><span class="difficulty-stars">${stars(m.difficulty)}</span></div></div>
+      <div class="detail-meta-item"><div class="detail-meta-label">카테고리</div><div class="detail-meta-value">${m.emoji} ${m.cuisineTag}</div></div>
+      <div class="detail-meta-item"><div class="detail-meta-label">칼로리</div><div class="detail-meta-value">🔥 ${m.nutrition.cal}kcal</div></div>
+    </div>
+
+    <section class="glass-section">
+      <h2 class="section-title">🥘 재료</h2>
+      <ul class="ingredients-list">
+        ${m.ingredients.map(i => `<li class="ingredient-item">${i.e} ${i.n} <span class="ingredient-amount">${i.a}</span></li>`).join('')}
+      </ul>
+    </section>
+
+    <section class="glass-section">
+      <h2 class="section-title">👨‍🍳 조리 순서</h2>
+      <ol class="steps-list">
+        ${m.steps.map((s, i) => `<li class="step-item"><span class="step-number">${i + 1}</span><span class="step-text">${s}</span></li>`).join('')}
+      </ol>
+    </section>
+
+    <section class="glass-section">
+      <h2 class="section-title">💡 꿀팁</h2>
+      <ul class="tips-list">
+        ${m.tips.map(t => `<li class="tip-item">💡 ${t}</li>`).join('')}
+      </ul>
+    </section>
+
+    <section class="glass-section">
+      <h2 class="section-title">📊 영양정보</h2>
+      <div class="nutrition-grid">
+        <div class="nutrition-item"><div class="nutrition-value">${m.nutrition.cal}</div><div class="nutrition-label">칼로리 (kcal)</div></div>
+        <div class="nutrition-item"><div class="nutrition-value">${m.nutrition.pro}g</div><div class="nutrition-label">단백질</div></div>
+        <div class="nutrition-item"><div class="nutrition-value">${m.nutrition.car}g</div><div class="nutrition-label">탄수화물</div></div>
+        <div class="nutrition-item"><div class="nutrition-value">${m.nutrition.fat}g</div><div class="nutrition-label">지방</div></div>
+      </div>
+    </section>
+
+    <section class="glass-section">
+      <h2 class="section-title">▶️ 영상으로 보기</h2>
+      <div class="video-container">
+        <iframe src="${m.videoUrl}" title="${m.title} 레시피" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </section>
+  `;
+        window.scrollTo(0, 0);
+      }
+
+      function goHome() {
+        document.getElementById('detail-page').classList.remove('active');
+        document.getElementById('home-page').style.display = 'block';
+        window.scrollTo(0, 0);
+      }
+    </script>
+</body>
+
+</html>

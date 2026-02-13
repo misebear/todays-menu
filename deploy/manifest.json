@@ -1,0 +1,35 @@
+{
+    "id": "/",
+    "name": "오늘 뭐먹지?",
+    "short_name": "오늘뭐먹지",
+    "description": "매일 새로운 요리 추천 — 오늘 뭐 해먹지? 고민 끝!",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#faf7f2",
+    "theme_color": "#c8553d",
+    "orientation": "portrait",
+    "lang": "ko",
+    "categories": [
+        "food"
+    ],
+    "icons": [
+        {
+            "src": "icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

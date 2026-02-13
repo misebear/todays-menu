@@ -1,0 +1,164 @@
+// Prisma Schema for 오늘 뭐먹지?
+// This schema defines all 9 tables per §4
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model TrendKeyword {
+  id          String   @id @default(uuid())
+  source      String   // 'naver' | 'google'
+  locale      String
+  keyword     String
+  score_raw   Json
+  score_final Float
+  captured_at DateTime @default(now())
+
+  @@index([locale, captured_at])
+  @@index([keyword])
+  @@map("trend_keywords")
+}
+
+model MenuCandidate {
+  id             String   @id @default(uuid())
+  locale         String
+  keyword        String
+  menu_title     String
+  menu_slug      String   @unique
+  cuisine_tag    String
+  cook_time      Int      // 15, 30, 60
+  difficulty     Int      // 1-5
+  reason         String
+  trend_score    Float
+  food_relevance Float
+  cooking_tool   String?
+  main_ingredient String?
+  created_at     DateTime @default(now())
+
+  assets         MenuAsset[]
+  videos         MenuVideo[]
+  recipes        MenuRecipe[]
+  i18n           MenuI18n[]
+  affiliateLinks AffiliateLink[]
+
+  @@index([locale, trend_score])
+  @@index([menu_slug])
+  @@map("menu_candidates")
+}
+
+model MenuAsset {
+  id              String   @id @default(uuid())
+  menu_id         String
+  hero_image_url  String
+  image_prompt    String
+  image_provider  String
+  created_at      DateTime @default(now())
+
+  menu MenuCandidate @relation(fields: [menu_id], references: [id], onDelete: Cascade)
+
+  @@index([menu_id])
+  @@map("menu_assets")
+}
+
+model MenuVideo {
+  id               String   @id @default(uuid())
+  menu_id          String
+  youtube_video_id String
+  embed_url        String
+  title            String
+  channel          String
+  duration_sec     Int
+  score            Float
+  created_at       DateTime @default(now())
+  ttl_expires_at   DateTime
+
+  menu MenuCandidate @relation(fields: [menu_id], references: [id], onDelete: Cascade)
+
+  @@index([menu_id])
+  @@index([ttl_expires_at])
+  @@map("menu_videos")
+}
+
+model MenuRecipe {
+  id                 String @id @default(uuid())
+  menu_id            String
+  ingredients_json   Json
+  steps_json         Json
+  tips_json          Json
+  shopping_list_json Json
+  nutrition_json     Json?
+  validation_score   Float
+
+  menu MenuCandidate @relation(fields: [menu_id], references: [id], onDelete: Cascade)
+
+  @@index([menu_id])
+  @@map("menu_recipes")
+}
+
+model MenuI18n {
+  id                 String   @id @default(uuid())
+  menu_id            String
+  locale             String
+  title              String
+  one_liner_a        String
+  one_liner_b        String
+  description        String
+  ingredients_json   Json
+  steps_json         Json
+  tips_json          Json
+  shopping_list_json Json
+  font_stack         String
+  created_at         DateTime @default(now())
+
+  menu MenuCandidate @relation(fields: [menu_id], references: [id], onDelete: Cascade)
+
+  @@unique([menu_id, locale])
+  @@index([locale])
+  @@map("menu_i18n")
+}
+
+model AffiliateLink {
+  id         String   @id @default(uuid())
+  menu_id    String
+  locale     String
+  items_json Json     // { essential, substitute, budget }
+  created_at DateTime @default(now())
+
+  menu MenuCandidate @relation(fields: [menu_id], references: [id], onDelete: Cascade)
+
+  @@unique([menu_id, locale])
+  @@map("affiliate_links")
+}
+
+model RecommendationSnapshot {
+  id                   String   @id @default(uuid())
+  locale               String
+  snapshot_date        String   // YYYY-MM-DD
+  version              Int
+  trend_menu_ids_json  Json
+  steady_menu_ids_json Json
+  ordered_menu_ids_json Json
+  created_at           DateTime @default(now())
+
+  @@unique([locale, snapshot_date, version])
+  @@index([locale, snapshot_date])
+  @@map("recommendation_snapshots")
+}
+
+model Event {
+  id           String   @id @default(uuid())
+  user_id      String?
+  locale       String
+  event_name   String
+  payload_json Json
+  created_at   DateTime @default(now())
+
+  @@index([event_name, created_at])
+  @@index([user_id])
+  @@map("events")
+}

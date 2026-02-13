@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.env
+.env.local
+*.log
+dist/
+.turbo/
+coverage/
+.vercel/
+deploy.zip
+Thumbs.db
+.DS_Store
+*.swp

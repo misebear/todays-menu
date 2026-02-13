@@ -1,0 +1,4 @@
+{
+    "window.restoreWindows": "all",
+    "files.hotExit": "onExitAndWindowClose"
+}
